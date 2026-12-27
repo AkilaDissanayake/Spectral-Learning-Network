@@ -1,0 +1,19 @@
+# Day 4: reproduce the prototype result (~68% test acc) to validate the PyTorch port.
+# Same setup as legacy/Final.ipynb: SNR > 0 only, per-channel z-score, oracle SNR,
+# plain Adam + Keras-style L2, batch 128, early stop patience 5.
+name: legacy_repro
+data:
+  name: "2016.10a"
+  normalizer: zscore
+  min_snr: 1
+  fractions: [0.75, 0.125, 0.125]
+model:
+  name: sln
+  snr_mode: oracle
+train:
+  epochs: 50
+  batch_size: 128
+  optimizer: adam
+  lr: 0.001
+  scheduler: none
+  patience: 5

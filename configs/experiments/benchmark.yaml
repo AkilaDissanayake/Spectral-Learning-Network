@@ -1,0 +1,17 @@
+# Main benchmark recipe. Identical for every model; only model.* changes.
+# Full SNR range, joint unit-power normalization, shared 60/20/20 split.
+name: benchmark
+data:
+  name: "2016.10a"
+  normalizer: unit_power
+model:
+  name: sln
+  snr_mode: none
+train:
+  epochs: 100
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: plateau
+  patience: 10

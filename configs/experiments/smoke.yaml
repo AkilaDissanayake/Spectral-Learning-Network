@@ -1,0 +1,7 @@
+# 1% of the data, 1 epoch: checks the whole pipeline in seconds.
+name: smoke
+data:
+  subset: 0.01
+train:
+  epochs: 1
+  num_workers: 0

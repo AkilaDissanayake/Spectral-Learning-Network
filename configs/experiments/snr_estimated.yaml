@@ -1,0 +1,7 @@
+# Day 7: SLN-v2 fed a BLIND SNR estimate instead of the true label.
+# First: `sln train-snr configs/experiments/benchmark.yaml` (needed for estimator=learned).
+name: benchmark
+model:
+  name: sln_v2
+  snr_mode: estimated
+  snr_estimator: learned  # or m2m4

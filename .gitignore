@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Data: RadioML is CC BY-NC-SA, never commit it
+data/
+*.pkl
+*.npz
+*.tar.bz2
+
+# Training outputs
+runs/
+checkpoints/
+artifacts/
+*.pt
+*.onnx
+*.keras
+
+# Notebooks / editors
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Keep generated report assets
+!reports/figures/.gitkeep
+!reports/tables/.gitkeep
