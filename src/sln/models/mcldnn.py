@@ -31,8 +31,12 @@ class MCLDNN(AMCModel):
         self.fuse = nn.Conv2d(100, 100, (2, 5))  # collapses the I/Q axis: H 2 -> 1
         self.lstm = nn.LSTM(100, 128, num_layers=2, batch_first=True)
         self.dense = nn.Sequential(
-            nn.Linear(128, 128), nn.SELU(), nn.AlphaDropout(dropout),
-            nn.Linear(128, 128), nn.SELU(), nn.AlphaDropout(dropout),
+            nn.Linear(128, 128),
+            nn.SELU(),
+            nn.AlphaDropout(dropout),
+            nn.Linear(128, 128),
+            nn.SELU(),
+            nn.AlphaDropout(dropout),
         )
         self.feature_dim = 128
         self.build_head()

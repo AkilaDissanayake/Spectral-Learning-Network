@@ -32,6 +32,8 @@ def test_config_overrides_and_unknown_keys() -> None:
     import pytest
 
     cfg = load_config("configs/experiments/legacy_repro.yaml", ["train.seed=3"])
-    assert cfg.train.seed == 3 and cfg.data.min_snr == 1 and cfg.data.fractions == (0.75, 0.125, 0.125)
+    assert (
+        cfg.train.seed == 3 and cfg.data.min_snr == 1 and cfg.data.fractions == (0.75, 0.125, 0.125)
+    )
     with pytest.raises(KeyError):
         load_config(overrides=["train.bogus=1"])

@@ -17,8 +17,10 @@ def _moment(z: np.ndarray, p: int, q: int) -> np.ndarray:
 def cumulant_features(iq: np.ndarray) -> np.ndarray:
     """(N, 2, L) -> (N, F) real feature matrix."""
     z = iq[:, 0, :] + 1j * iq[:, 1, :]
-    m = {(p, q): _moment(z, p, q) for p, q in [(2, 0), (2, 1), (4, 0), (4, 1), (4, 2), (4, 3),
-                                              (6, 0), (6, 1), (6, 3), (2, 2)]}
+    m = {
+        (p, q): _moment(z, p, q)
+        for p, q in [(2, 0), (2, 1), (4, 0), (4, 1), (4, 2), (4, 3), (6, 0), (6, 1), (6, 3), (2, 2)]
+    }
     m20, m21, m22 = m[(2, 0)], m[(2, 1)], m[(2, 2)]
     m40, m41, m42, m43 = m[(4, 0)], m[(4, 1)], m[(4, 2)], m[(4, 3)]
     m60, m61, m63 = m[(6, 0)], m[(6, 1)], m[(6, 3)]

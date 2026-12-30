@@ -47,11 +47,18 @@ class ResNet1D(AMCModel):
     """Paper uses 6 stacks on 1024 samples; 4 stacks fit 128 samples (128 -> 8)."""
 
     def __init__(
-        self, num_classes: int, use_snr: bool = False, length: int = 128,
-        channels: int = 32, stacks: int = 4, dropout: float = 0.3,
+        self,
+        num_classes: int,
+        use_snr: bool = False,
+        length: int = 128,
+        channels: int = 32,
+        stacks: int = 4,
+        dropout: float = 0.3,
     ) -> None:
         super().__init__(num_classes, use_snr)
-        layers: list[nn.Module] = [ResidualStack(2 if i == 0 else channels, channels) for i in range(stacks)]
+        layers: list[nn.Module] = [
+            ResidualStack(2 if i == 0 else channels, channels) for i in range(stacks)
+        ]
         self.backbone = nn.Sequential(
             *layers,
             nn.Flatten(),

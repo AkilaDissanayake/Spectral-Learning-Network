@@ -26,12 +26,20 @@ def test_learned_regressor_train_eval(tmp_path, fake_dict) -> None:  # type: ign
     from sln.train import train
 
     data = RMLArrays(*dict_to_arrays(fake_dict))
-    common = [f"out_dir={tmp_path / 'runs'}", f"data.root={tmp_path / 'data'}",
-              "train.batch_size=16", "train.num_workers=0", "train.device=cpu", "train.epochs=1"]
+    common = [
+        f"out_dir={tmp_path / 'runs'}",
+        f"data.root={tmp_path / 'data'}",
+        "train.batch_size=16",
+        "train.num_workers=0",
+        "train.device=cpu",
+        "train.epochs=1",
+    ]
     cfg = load_config(overrides=common)
     assert train_snr_regressor(cfg, data, epochs=1).exists()
-    df = evaluate_snr_estimators(cfg, data, out_dir=tmp_path / 'tables')
+    df = evaluate_snr_estimators(cfg, data, out_dir=tmp_path / "tables")
     assert set(df.estimator) == {"m2m4", "learned"}
 
-    cfg2 = load_config(overrides=[*common, "model.snr_mode=estimated", "model.snr_estimator=learned"])
+    cfg2 = load_config(
+        overrides=[*common, "model.snr_mode=estimated", "model.snr_estimator=learned"]
+    )
     assert 0.0 <= train(cfg2, data)["acc_overall"] <= 1.0

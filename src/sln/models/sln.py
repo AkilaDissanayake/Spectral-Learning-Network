@@ -51,7 +51,8 @@ class SLN(AMCModel):
         for m in self.modules():
             if isinstance(m, nn.Conv1d | nn.Linear):
                 nn.init.xavier_uniform_(m.weight)
-                nn.init.zeros_(m.bias)
+                if m.bias is not None:
+                    nn.init.zeros_(m.bias)
 
     def features(self, x: torch.Tensor) -> torch.Tensor:
         out: torch.Tensor = self.backbone(x)

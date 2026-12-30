@@ -11,7 +11,9 @@ from sln.models.registry import register
 
 def conv_bn(cin: int, cout: int, k: int) -> nn.Sequential:
     """Conv -> BatchNorm -> ReLU. BN stabilizes training across very different SNRs."""
-    return nn.Sequential(nn.Conv1d(cin, cout, k, padding="same", bias=False), nn.BatchNorm1d(cout), nn.ReLU())
+    return nn.Sequential(
+        nn.Conv1d(cin, cout, k, padding="same", bias=False), nn.BatchNorm1d(cout), nn.ReLU()
+    )
 
 
 @register("sln_v2")
@@ -25,8 +27,13 @@ class SLNv2(AMCModel):
     """
 
     def __init__(
-        self, num_classes: int, use_snr: bool = False, length: int = 128,
-        channels: int = 64, pool: str = "gap", dropout: float = 0.4,
+        self,
+        num_classes: int,
+        use_snr: bool = False,
+        length: int = 128,
+        channels: int = 64,
+        pool: str = "gap",
+        dropout: float = 0.4,
     ) -> None:
         super().__init__(num_classes, use_snr, snr_dim=8, head_hidden=64, head_dropout=dropout)
         c = channels
@@ -43,7 +50,9 @@ class SLNv2(AMCModel):
             self.feature_dim = 4 * c  # avg + max of 2c channels
             self.proj: nn.Module = nn.Identity()
         elif pool == "flatten":
-            self.proj = nn.Sequential(nn.Flatten(), nn.Linear(2 * c * (length // 2), 128), nn.ReLU(), nn.Dropout(dropout))
+            self.proj = nn.Sequential(
+                nn.Flatten(), nn.Linear(2 * c * (length // 2), 128), nn.ReLU(), nn.Dropout(dropout)
+            )
             self.feature_dim = 128
         else:
             raise ValueError(f"pool must be 'gap' or 'flatten', got '{pool}'")

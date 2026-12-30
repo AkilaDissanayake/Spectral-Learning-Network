@@ -14,13 +14,22 @@ class CLDNN(AMCModel):
     """3 convs with a skip from conv1 to conv3 output, then LSTM over time, then dense."""
 
     def __init__(
-        self, num_classes: int, use_snr: bool = False,
-        filters: int = 50, kernel: int = 8, lstm: int = 50, dropout: float = 0.5,
+        self,
+        num_classes: int,
+        use_snr: bool = False,
+        filters: int = 50,
+        kernel: int = 8,
+        lstm: int = 50,
+        dropout: float = 0.5,
     ) -> None:
         super().__init__(num_classes, use_snr)
 
         def block(cin: int) -> nn.Sequential:
-            return nn.Sequential(nn.Conv1d(cin, filters, kernel, padding="same"), nn.ReLU(), nn.Dropout(dropout * 0.4))
+            return nn.Sequential(
+                nn.Conv1d(cin, filters, kernel, padding="same"),
+                nn.ReLU(),
+                nn.Dropout(dropout * 0.4),
+            )
 
         self.c1, self.c2, self.c3 = block(2), block(filters), block(filters)
         # Concatenating early and late conv features (the "skip") feeds the LSTM.

@@ -17,7 +17,9 @@ class LSTMAP(AMCModel):
 
     representation: ClassVar[str] = "amp_phase"  # data pipeline converts I/Q for us
 
-    def __init__(self, num_classes: int, use_snr: bool = False, hidden: int = 128, layers: int = 2) -> None:
+    def __init__(
+        self, num_classes: int, use_snr: bool = False, hidden: int = 128, layers: int = 2
+    ) -> None:
         super().__init__(num_classes, use_snr)
         self.lstm = nn.LSTM(2, hidden, num_layers=layers, batch_first=True)
         self.feature_dim = hidden

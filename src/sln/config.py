@@ -27,7 +27,9 @@ class ModelConfig:
     name: str = "sln"
     snr_mode: str = "none"  # none | oracle | estimated
     snr_estimator: str = "m2m4"  # used when snr_mode=estimated: m2m4 | learned
-    snr_estimator_ckpt: str | None = None  # learned only; default runs/snr_regressor/<dataset>/best.pt
+    snr_estimator_ckpt: str | None = (
+        None  # learned only; default runs/snr_regressor/<dataset>/best.pt
+    )
     kwargs: dict[str, Any] = field(default_factory=dict)
 
 
@@ -42,7 +44,8 @@ class TrainConfig:
     patience: int = 10  # early-stopping patience on val loss
     label_smoothing: float = 0.0
     amp: bool = True  # mixed precision on CUDA
-    num_workers: int = 2
+    device_cache: bool = True  # keep the dataset on the training device (fast)
+    num_workers: int = 2  # only used when device_cache is false
     seed: int = 0
     device: str = "auto"
 
@@ -58,6 +61,8 @@ class ExperimentConfig:
     def run_dir(self) -> Path:
         """runs/<exp>/<dataset>/<model>-<snr_mode>/seed<k>"""
         tag = f"{self.model.name}-snr_{self.model.snr_mode}"
+        if self.model.snr_mode == "estimated":
+            tag += f"_{self.model.snr_estimator}"  # m2m4 and learned runs must not collide
         return Path(self.out_dir) / self.name / self.data.name / tag / f"seed{self.train.seed}"
 
 
@@ -69,9 +74,9 @@ def _build(cls: type, values: dict[str, Any]) -> Any:
         raise KeyError(f"Unknown {cls.__name__} keys: {sorted(unknown)}")
     kwargs = {}
     for k, v in values.items():
-        sub = names[k].default_factory  # type: ignore[misc]
+        sub = names[k].default_factory
         if dataclasses.is_dataclass(sub) and isinstance(v, dict):
-            kwargs[k] = _build(sub, v)  # type: ignore[arg-type]
+            kwargs[k] = _build(sub, v)
         elif k == "fractions":
             kwargs[k] = tuple(v)
         else:
@@ -91,14 +96,21 @@ def _apply_override(d: dict[str, Any], dotted: str) -> None:
     node[leaf] = yaml.safe_load(raw)
 
 
-def load_config(path: str | Path | None = None, overrides: list[str] | None = None) -> ExperimentConfig:
+def load_config(
+    path: str | Path | None = None, overrides: list[str] | None = None
+) -> ExperimentConfig:
     """YAML file (optional) + 'key=value' overrides -> ExperimentConfig."""
     raw: dict[str, Any] = {}
     if path is not None:
-        raw = yaml.safe_load(Path(path).read_text()) or {}
+        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     for o in overrides or []:
         _apply_override(raw, o)
-    cfg: ExperimentConfig = _build(ExperimentConfig, raw)
+    return from_dict(raw)
+
+
+def from_dict(d: dict[str, Any]) -> ExperimentConfig:
+    """Inverse of to_dict (also accepts partial dicts)."""
+    cfg: ExperimentConfig = _build(ExperimentConfig, d)
     return cfg
 
 

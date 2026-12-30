@@ -12,13 +12,13 @@ dist/
 build/
 
 # Data: RadioML is CC BY-NC-SA, never commit it
-data/
+/data/
 *.pkl
 *.npz
 *.tar.bz2
 
 # Training outputs
-runs/
+/runs/
 checkpoints/
 artifacts/
 *.pt

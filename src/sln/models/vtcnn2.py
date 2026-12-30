@@ -13,7 +13,9 @@ from sln.models.registry import register
 class VTCNN2(AMCModel):
     """Treats the frame as a 1x2x128 image: Conv(256,1x3) -> Conv(80,2x3) -> Dense(256)."""
 
-    def __init__(self, num_classes: int, use_snr: bool = False, length: int = 128, dropout: float = 0.5) -> None:
+    def __init__(
+        self, num_classes: int, use_snr: bool = False, length: int = 128, dropout: float = 0.5
+    ) -> None:
         super().__init__(num_classes, use_snr)
         self.backbone = nn.Sequential(
             # padding (0,2) == Keras ZeroPadding2D((0,2)) used in the paper code

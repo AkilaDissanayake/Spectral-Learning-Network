@@ -14,7 +14,9 @@ def test_dict_to_arrays(fake_dict: dict) -> None:
     assert x.shape == (len(CLASSES) * len(SNRS) * PER_CELL, 2, 128)
     assert classes == sorted(CLASSES)
     # Label ids must match class names.
-    np.testing.assert_array_equal(x[y == classes.index("QPSK")][:PER_CELL], fake_dict[("QPSK", -10)])
+    np.testing.assert_array_equal(
+        x[y == classes.index("QPSK")][:PER_CELL], fake_dict[("QPSK", -10)]
+    )
     assert set(np.unique(snr)) == set(SNRS)
 
 

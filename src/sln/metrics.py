@@ -27,7 +27,9 @@ def summarize(
         "acc_overall": float(np.mean(pred == y)),
         "acc_mean_over_snr": float(np.mean(list(by_snr.values()))),
         "acc_snr_ge_0": float(np.mean(pred[snr >= 0] == y[snr >= 0])) if np.any(snr >= 0) else None,
-        "acc_snr_ge_10": float(np.mean(pred[snr >= 10] == y[snr >= 10])) if np.any(snr >= 10) else None,
+        "acc_snr_ge_10": float(np.mean(pred[snr >= 10] == y[snr >= 10]))
+        if np.any(snr >= 10)
+        else None,
         "acc_peak": float(max(by_snr.values())),
         "macro_f1": float(f1_score(y, pred, average="macro")),
         "acc_by_snr": by_snr,

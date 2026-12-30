@@ -1,0 +1,14 @@
+# SLN-v2 ablations: each run changes one thing relative to the reference.
+# The learned SNR regressor is trained automatically if its checkpoint is missing.
+name: ablations
+base: ../experiments/benchmark.yaml
+seeds: [0, 1, 2, 3, 4]
+reference: sln_v2
+runs:
+  sln_v2: ["model.name=sln_v2"]
+  zscore_input: ["model.name=sln_v2", "data.normalizer=zscore"]
+  raw_input: ["model.name=sln_v2", "data.normalizer=none"]
+  flatten_head: ["model.name=sln_v2", "model.kwargs.pool=flatten"]
+  snr_oracle: ["model.name=sln_v2", "model.snr_mode=oracle"]
+  snr_m2m4: ["model.name=sln_v2", "model.snr_mode=estimated", "model.snr_estimator=m2m4"]
+  snr_learned: ["model.name=sln_v2", "model.snr_mode=estimated", "model.snr_estimator=learned"]

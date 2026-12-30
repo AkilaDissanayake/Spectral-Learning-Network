@@ -1,0 +1,17 @@
+# Main benchmark: every model, 5 seeds, one shared split and recipe.
+# Run: sln bench configs/suites/benchmark.yaml   Then: sln report configs/suites/benchmark.yaml
+name: benchmark
+base: ../experiments/benchmark.yaml
+seeds: [0, 1, 2, 3, 4]
+reference: sln
+runs:
+  # The shared recipe already uses AdamW weight decay, so SLN's built-in Keras L2 is
+  # turned off here. Otherwise SLN alone would be regularized twice.
+  sln: ["model.name=sln", "model.kwargs.l2=0.0"]
+  sln_v2: ["model.name=sln_v2"]
+  vtcnn2: ["model.name=vtcnn2"]
+  cldnn: ["model.name=cldnn"]
+  lstm_ap: ["model.name=lstm_ap"]
+  mcldnn: ["model.name=mcldnn"]
+  resnet1d: ["model.name=resnet1d"]
+  cumulant_gbdt: ["model.name=cumulant_gbdt"]

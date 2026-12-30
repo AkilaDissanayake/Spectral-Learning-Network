@@ -25,9 +25,22 @@ def seed_everything(seed: int) -> None:
 
 
 def get_device(name: str = "auto") -> torch.device:
+    """'auto' prefers CUDA. An explicit 'cuda' fails loudly instead of falling back to CPU."""
     if name == "auto":
         return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if name.startswith("cuda") and not torch.cuda.is_available():
+        raise RuntimeError(
+            f"device={name} requested, but torch {torch.__version__} sees no CUDA GPU. "
+            "Install the GPU build with `uv sync --extra cu128`."
+        )
     return torch.device(name)
+
+
+def device_label(device: torch.device) -> str:
+    """Readable name for logs and metrics, e.g. 'cuda (NVIDIA ...)'."""
+    if device.type == "cuda":
+        return f"{device} ({torch.cuda.get_device_name(device)})"
+    return str(device)
 
 
 def save_json(obj: Any, path: Path) -> None:
