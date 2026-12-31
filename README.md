@@ -6,7 +6,8 @@ Datasets: RadioML 2016.10a and 2016.10b.
 > **Status: under rebuild.** The original Keras prototype now lives in [`legacy/`](legacy/).
 > The project is being turned into a reproducible PyTorch benchmark.
 > Its goal is to answer one question: *is the custom SLN model better or worse than standard AMC models?*
-> All the code is written, but **no benchmark results exist yet**: the runs need the RadioML download.
+> **Answer so far:** the original SLN scores below every baseline tested. The redesigned SLN-v2 is
+> close to the best ones. See [Results](#results).
 
 ## Why the rebuild
 The prototype reached ~68% test accuracy, but only for SNR > 0 dB and with the **true SNR as an input**.
@@ -16,6 +17,35 @@ The new protocol fixes this:
 - one shared stratified split
 - 5 seeds, with confidence intervals
 - literature baselines trained with the same recipe
+
+## Results
+RadioML 2016.10a, test accuracy over all SNRs (−20…18 dB), mean ± 95% CI over 5 seeds:
+
+| Model | All SNRs (%) | SNR ≥ 0 dB (%) | Parameters |
+|---|---|---|---|
+| CLDNN | 61.6 ± 0.2 | 90.3 | 87k |
+| MCLDNN | 60.5 ± 0.3 | 88.8 | 406k |
+| **SLN-v2** | 60.3 ± 1.0 | 89.3 | 113k |
+| LSTM-AP | 58.9 ± 2.5 | 87.0 | 201k |
+| ResNet | 58.6 ± 1.2 | 86.9 | 105k |
+| VT-CNN2 | 54.7 ± 0.3 | 81.2 | 2.83M |
+| Cumulants + boosted trees | 52.1 ± 0.2 | 81.4 | – |
+| **SLN (original)** | 49.4 ± 0.3 | 72.4 | 537k |
+
+![Accuracy by SNR](reports/figures/benchmark_acc_vs_snr.png)
+
+SLN-v2 ablations (full tables in [`reports/tables`](reports/tables)):
+- Per-channel z-score input costs 11.0 points, and a flatten head costs 4.3 points.
+- The true SNR as an input adds 5.2 points, but a real receiver does not know it.
+- Estimated SNR (M2M4 or learned) and raw input show no significant difference from SLN-v2.
+
+The prototype setup (SNR > 0 dB, true SNR as input) reproduces at 68.0% (1 seed).
+
+Caveats:
+- Some seeds never learn to separate QAM16 from QAM64 (2 of 5 for LSTM-AP), which widens the intervals.
+- The training schedule and the dropout type in MCLDNN and ResNet were changed after a first full
+  run. Both were chosen on validation loss, but that first run's test scores had already been seen.
+- `train_seconds` in the tables is inflated: the two suites ran at the same time on one GPU.
 
 ## Quick start
 ```bash
@@ -58,12 +88,13 @@ with the true SNR as input.
 - [x] Day 1: scaffold, tooling, CI
 - [x] Day 2: data pipeline
 - [x] Day 3: training and evaluation engine
-- [x] Day 4: port SLN (reproduction run pending)
+- [x] Day 4: port SLN (prototype result reproduced: 68.0%)
 - [x] Days 5–7: baselines, SNR estimators, SLN-v2
-- [x] Days 8–10: benchmark, ablation and statistics code (checked on synthetic data only)
+- [x] Days 8–10: benchmark, ablation and statistics code
 - [x] Day 11: API, ONNX, Docker (image not built yet)
 - [x] Day 12: demo
-- [ ] Run the benchmark and ablations on RadioML, write the technical report, v1.0.0
+- [x] Run the benchmark and ablations on RadioML 2016.10a
+- [ ] Write the technical report, v1.0.0
 
 ## Data
 RadioML datasets are © DeepSig, licensed CC BY-NC-SA 4.0. They are **not** included in this repo.

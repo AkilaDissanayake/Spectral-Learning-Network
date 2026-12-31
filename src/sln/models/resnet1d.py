@@ -64,10 +64,10 @@ class ResNet1D(AMCModel):
             nn.Flatten(),
             nn.Linear(channels * (length >> stacks), 128),
             nn.SELU(),
-            nn.AlphaDropout(dropout),  # dropout that preserves SELU statistics
+            nn.Dropout(dropout),  # AlphaDropout gave a much worse val loss here
             nn.Linear(128, 128),
             nn.SELU(),
-            nn.AlphaDropout(dropout),
+            nn.Dropout(dropout),
         )
         self.feature_dim = 128
         self.build_head()

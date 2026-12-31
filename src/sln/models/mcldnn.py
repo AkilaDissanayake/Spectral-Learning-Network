@@ -33,10 +33,10 @@ class MCLDNN(AMCModel):
         self.dense = nn.Sequential(
             nn.Linear(128, 128),
             nn.SELU(),
-            nn.AlphaDropout(dropout),
+            nn.Dropout(dropout),
             nn.Linear(128, 128),
             nn.SELU(),
-            nn.AlphaDropout(dropout),
+            nn.Dropout(dropout),
         )
         self.feature_dim = 128
         self.build_head()
