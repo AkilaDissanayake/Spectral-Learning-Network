@@ -92,7 +92,7 @@ with the true SNR as input.
 - [x] Day 4: port SLN (prototype result reproduced: 68.0%)
 - [x] Days 5–7: baselines, SNR estimators, SLN-v2
 - [x] Days 8–10: benchmark, ablation and statistics code
-- [x] Day 11: API, ONNX, Docker (image not built yet)
+- [x] Day 11: API, ONNX, Docker (CPU image built in CI)
 - [x] Day 12: demo
 - [x] Run the benchmark and ablations on RadioML 2016.10a
 - [ ] Write the technical report, v1.0.0
