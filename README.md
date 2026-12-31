@@ -23,29 +23,30 @@ RadioML 2016.10a, test accuracy over all SNRs (−20…18 dB), mean ± 95% CI ov
 
 | Model | All SNRs (%) | SNR ≥ 0 dB (%) | Parameters |
 |---|---|---|---|
-| CLDNN | 61.6 ± 0.2 | 90.3 | 87k |
-| MCLDNN | 60.5 ± 0.3 | 88.8 | 406k |
-| **SLN-v2** | 60.3 ± 1.0 | 89.3 | 113k |
-| LSTM-AP | 58.9 ± 2.5 | 87.0 | 201k |
-| ResNet | 58.6 ± 1.2 | 86.9 | 105k |
-| VT-CNN2 | 54.7 ± 0.3 | 81.2 | 2.83M |
+| CLDNN | 61.7 ± 0.1 | 90.5 | 87k |
+| MCLDNN | 60.9 ± 0.3 | 89.7 | 406k |
+| **SLN-v2** | 60.7 ± 0.3 | 90.0 | 113k |
+| LSTM-AP | 59.8 ± 2.1 | 88.6 | 201k |
+| ResNet | 59.6 ± 0.4 | 88.8 | 105k |
+| VT-CNN2 | 54.7 ± 0.2 | 81.3 | 2.83M |
 | Cumulants + boosted trees | 52.1 ± 0.2 | 81.4 | – |
-| **SLN (original)** | 49.4 ± 0.3 | 72.4 | 537k |
+| **SLN (original)** | 50.2 ± 0.6 | 74.5 | 537k |
 
 ![Accuracy by SNR](reports/figures/benchmark_acc_vs_snr.png)
 
 SLN-v2 ablations (full tables in [`reports/tables`](reports/tables)):
-- Per-channel z-score input costs 11.0 points, and a flatten head costs 4.3 points.
-- The true SNR as an input adds 5.2 points, but a real receiver does not know it.
+- Per-channel z-score input costs 11.4 points, and a flatten head costs 4.4 points.
+- The true SNR as an input adds 4.9 points, but a real receiver does not know it.
 - Estimated SNR (M2M4 or learned) and raw input show no significant difference from SLN-v2.
 
 The prototype setup (SNR > 0 dB, true SNR as input) reproduces at 68.0% (1 seed).
 
 Caveats:
-- Some seeds never learn to separate QAM16 from QAM64 (2 of 5 for LSTM-AP), which widens the intervals.
-- The training schedule and the dropout type in MCLDNN and ResNet were changed after a first full
-  run. Both were chosen on validation loss, but that first run's test scores had already been seen.
-- `train_seconds` in the tables is inflated: the two suites ran at the same time on one GPU.
+- One of the 5 LSTM-AP seeds never learns to separate QAM16 from QAM64, which widens its interval.
+- The training schedule, the epoch kept (best validation accuracy) and the dropout type in MCLDNN
+  and ResNet were changed after earlier full runs. All were chosen on validation data, but the
+  test scores of those earlier runs had already been seen.
+- `train_seconds` in the tables is inflated: several runs shared one GPU.
 
 ## Quick start
 ```bash

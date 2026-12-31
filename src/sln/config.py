@@ -41,7 +41,8 @@ class TrainConfig:
     lr: float = 1e-3
     weight_decay: float = 1e-4
     scheduler: str = "plateau"  # plateau | cosine | none
-    patience: int = 10  # early-stopping patience on val loss
+    patience: int = 10  # early-stopping patience on select_metric
+    select_metric: str = "val_loss"  # which epoch to keep: val_loss | val_acc
     label_smoothing: float = 0.0
     amp: bool = True  # mixed precision on CUDA
     device_cache: bool = True  # keep the dataset on the training device (fast)

@@ -14,6 +14,8 @@ train:
   lr: 0.001
   weight_decay: 0.0001
   # Fixed-length cosine schedule. With plateau + patience 10, some seeds stopped before
-  # learning QAM16 vs QAM64. Chosen on validation loss; the best epoch is still kept.
+  # learning QAM16 vs QAM64. Chosen on validation loss.
   scheduler: cosine
   patience: 100  # = epochs, so no early stop
+  # Accuracy is what we report, and it keeps rising after val loss bottoms out.
+  select_metric: val_acc

@@ -29,3 +29,16 @@ jobs:
 
       - name: Tests (no dataset needed)
         run: uv run pytest -m "not slow" --cov=sln --cov-report=term-missing
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image (CPU torch)
+        run: docker build -t sln:ci .
+
+      - name: Image starts and can import the API
+        run: |
+          docker run --rm sln:ci /app/.venv/bin/sln --help
+          docker run --rm sln:ci /app/.venv/bin/python -c "import sln.serving.api"

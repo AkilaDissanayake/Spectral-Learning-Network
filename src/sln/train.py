@@ -128,7 +128,9 @@ def _make_optimizer(model: nn.Module, cfg: ExperimentConfig) -> torch.optim.Opti
 
 
 def train(cfg: ExperimentConfig, data: RMLArrays | None = None) -> dict[str, Any]:
-    """Train, early-stop on val loss, evaluate the best checkpoint on test."""
+    """Train, early-stop on `train.select_metric`, evaluate the best checkpoint on test."""
+    if cfg.train.select_metric not in ("val_loss", "val_acc"):
+        raise ValueError(f"Unknown select_metric '{cfg.train.select_metric}'")
     seed_everything(cfg.train.seed)
     device = get_device(cfg.train.device)
     print(f"Training {cfg.model.name} (seed {cfg.train.seed}) on {device_label(device)}")
@@ -156,7 +158,7 @@ def train(cfg: ExperimentConfig, data: RMLArrays | None = None) -> dict[str, Any
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     writer = SummaryWriter(run_dir / "tb")
 
-    best_val, best_epoch, bad_epochs = float("inf"), -1, 0
+    best_score, best_epoch, bad_epochs = float("inf"), -1, 0
     ckpt = run_dir / "best.pt"
     history: list[dict[str, float]] = []
     t0 = time.time()
@@ -207,8 +209,9 @@ def train(cfg: ExperimentConfig, data: RMLArrays | None = None) -> dict[str, Any
         if sched is not None:
             sched.step(val_loss) if t.scheduler == "plateau" else sched.step()
 
-        if val_loss < best_val:
-            best_val, best_epoch, bad_epochs = val_loss, epoch, 0
+        score = val_loss if t.select_metric == "val_loss" else -val_acc  # lower is better
+        if score < best_score:
+            best_score, best_epoch, bad_epochs = score, epoch, 0
             torch.save(model.state_dict(), ckpt)
         else:
             bad_epochs += 1
@@ -228,7 +231,9 @@ def train(cfg: ExperimentConfig, data: RMLArrays | None = None) -> dict[str, Any
     metrics = summarize(p["y"], pred, p["snr"], loaders.classes)
     metrics.update(
         best_epoch=best_epoch,
-        best_val_loss=best_val,
+        # Both at the kept epoch.
+        best_val_loss=history[best_epoch]["val_loss"],
+        best_val_acc=history[best_epoch]["val_acc"],
         train_seconds=time.time() - t0,
         device=device_label(device),
         params=sum(q.numel() for q in model.parameters()),
